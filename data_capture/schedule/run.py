@@ -62,7 +62,7 @@ def main() -> None:
     cli = argparse.ArgumentParser()
     cli.add_argument("--config", type=Path, default=DEFAULT_CONFIG_PATH)
     cli.add_argument("--only", help="run a single source by its YAML name")
-    cli.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "output")
+    cli.add_argument("--out", type=Path, default=DEFAULT_CONFIG_PATH.parent / "output")
     args = cli.parse_args()
  
     events, clubs, errors = run(args.config, args.only)
