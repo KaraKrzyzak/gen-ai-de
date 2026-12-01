@@ -111,4 +111,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Exit only on failure: Databricks runs scripts through IPython, which reports even
+    # sys.exit(0) (SystemExit: 0) as a failed run.
+    exit_code = main()
+    if exit_code:
+        sys.exit(exit_code)
