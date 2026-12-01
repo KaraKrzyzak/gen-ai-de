@@ -23,7 +23,9 @@ load time) plus a **clubs table** (`clubs.csv`, one row per studio, copied from
 | `efitness.py` | Parser `efitness` - eFitness club sites. No API: scrapes the server-rendered weekly HTML table. Only the hour is known, not the minute. |
 | `delta_sections.py` | Parser `delta_sections` - Delta Climb sign-up page (static weekly sections, JSON at `/api/sections`). |
 | `discover.py` | Helper for writing a new parser: opens a browser, records every JSON response the page loads, so you can find the schedule endpoint. |
-| `run.py` | The entry point. Runs every enabled source, merges the schedules into one table, adds `loaded_at`, writes `output/events.csv`, `output/clubs.csv` and `output/errors.csv`. |
+| `run.py` | The entry point. Runs every enabled source, merges the schedules into one table, adds `loaded_at`. Default: overwrites `output/events.csv`, `output/clubs.csv`, `output/errors.csv`. With `--out-dir`: adds new files every run (see "Incremental mode"). |
+| `run_old.py` | Untouched copy of `run.py` from before incremental mode was added. |
+| `save_events.py` | Databricks task that loads `output/events.csv` into a Unity Catalog table (not used by incremental mode). |
 | `output/events.csv` | Result: all classes from all sources (see columns below). |
 | `output/clubs.csv` | The YAML as a table, one row per club (all clubs, also disabled ones): `name`, `url`, `parser`, `schedule_type`, `latitude`, `longitude`, `medicover.*`, `multisport.*`, `ok_system.*`, `studio_id`, `club_id`, `timetable_id`. |
 | `output/errors.csv` | Sources that failed in the last run (file is removed when nothing failed). |
@@ -62,6 +64,23 @@ uv run python data_capture/schedule/run.py --config path/to/list.yml --out path/
 ```
 
 One broken source does not stop the others; check `output/errors.csv`.
+
+### Incremental mode (for the Databricks job)
+
+With `--out-dir <folder>` (or the environment variable `GYM_SCHEDULE_OUT_DIR`) every run **adds** new CSV
+files and never overwrites old ones:
+
+```
+<folder>/events/load_date=2026-12-01/events_20261201_040000.csv
+<folder>/clubs/load_date=2026-12-01/clubs_20261201_040000.csv
+<folder>/errors/load_date=2026-12-01/errors_20261201_040000.csv     (only if a club failed)
+```
+
+- Time in the file name is UTC. Files are plain UTF-8 (no BOM) because Spark reads them.
+- The exit code is 1 when nothing at all was scraped, so the Databricks job shows as failed.
+- Without `--out-dir` nothing changes: `output/*.csv` is overwritten as before (`run_old.py` is the untouched old version).
+- Local test (from `data_capture/schedule/`): `uv run python run.py --only "Akademia Artystyczna" --out-dir ../../data/lake_test`
+- The Databricks side (volume, tables, Auto Loader) is in `databricks/bronze/`, see its README.
 
 ### What happens when you run `run.py` (step by step)
 
