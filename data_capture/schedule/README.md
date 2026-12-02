@@ -22,6 +22,7 @@ load time) plus a **clubs table** (`clubs.csv`, one row per studio, copied from
 | `activklub.py` | Parser `activklub` - Active Klub weekly timetable (static). Needs `timetable_id`; retries when rate-limited (HTTP 429). |
 | `efitness.py` | Parser `efitness` - eFitness club sites. No API: scrapes the server-rendered weekly HTML table. Only the hour is known, not the minute. |
 | `delta_sections.py` | Parser `delta_sections` - Delta Climb sign-up page (static weekly sections, JSON at `/api/sections`). |
+| `manual.py` + `manual_events.csv` | Parser `manual` - classes typed by hand for studios that publish only an image/PDF (So Fly). Add rows to `manual_events.csv` (`source` = the club's YAML name; `weekday` 0-6 or `pn`/`wtorek`...; `start_time` HH:MM; instructors separated by `;`) and commit. The rows go through `run.py` like any source, so they land in the output files and in Databricks bronze with no extra load step. |
 | `discover.py` | Helper for writing a new parser: opens a browser, records every JSON response the page loads, so you can find the schedule endpoint. |
 | `run.py` | The entry point. Runs every enabled source, merges the schedules into one table, adds `loaded_at`. Default: overwrites `output/events.csv`, `output/clubs.csv`, `output/errors.csv`. With `--out-dir`: adds new files every run (see "Incremental mode"). |
 | `run_old.py` | Untouched copy of `run.py` from before incremental mode was added. |

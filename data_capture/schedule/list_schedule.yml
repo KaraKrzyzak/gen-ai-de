@@ -79,6 +79,46 @@ schedules:
       dance: null
       stretch: null
 
+  - name: "RytmMiasta"
+    url: "https://app.fitssey.com/606144684/frontoffice"
+    parser: "fitssey"
+    studio_id: "606144684"
+    schedule_type: "dynamic"
+    latitude: null
+    longitude: null
+    medicover:
+      pole_dance: null
+      dance: null
+      stretch: null
+    multisport:
+      pole_dance: null
+      dance: null
+      stretch: null
+    ok_system:
+      pole_dance: null
+      dance: null
+      stretch: null
+
+  # Timetable is only an image -> typed by hand in manual_events.csv.
+  - name: "So Fly"
+    url: "https://sofly.com.pl/grafik-4/"
+    parser: "manual"
+    schedule_type: "static"
+    latitude: null
+    longitude: null
+    medicover:
+      pole_dance: null
+      dance: null
+      stretch: null
+    multisport:
+      pole_dance: null
+      dance: null
+      stretch: null
+    ok_system:
+      pole_dance: null
+      dance: null
+      stretch: null
+
   - name: "Well Fitness Osowa"
     url: "https://wellfitness.perfectgym.com/ClientPortal2/#/Classes/76/Calendar"
     parser: "perfectgym"
