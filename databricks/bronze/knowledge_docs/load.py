@@ -23,7 +23,8 @@ def main() -> None:
     cli.add_argument("--catalog", default="workspace")
     cli.add_argument("--schema", default="default")
     cli.add_argument("--volume", default="knowledge")
-    args = cli.parse_args()
+    # parse_known_args: Databricks runs scripts in an IPython kernel that adds its own "-f <file>" argument
+    args, _ = cli.parse_known_args()
 
     spark = SparkSession.builder.getOrCreate()
     volume = f"/Volumes/{args.catalog}/{args.schema}/{args.volume}"
